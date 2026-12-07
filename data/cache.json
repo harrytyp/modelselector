@@ -1,60 +1,60 @@
 {
-  "generated_at": "2026-12-07T07:40:03.696403+00:00",
+  "generated_at": "2026-12-07T07:41:48.700107+00:00",
   "sources": {
     "huggingface_leaderboard": {
       "name": "Hugging Face Open LLM Leaderboard v2",
       "url": "https://huggingface.co/datasets/open-llm-leaderboard/contents",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696426+00:00",
+      "last_updated": "2026-12-07T07:41:48.700128+00:00",
       "row_count": 4495
     },
     "benchlm": {
       "name": "BenchLM.ai Scientific API",
       "url": "https://benchlm.ai/api/data/leaderboard",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696429+00:00",
+      "last_updated": "2026-12-07T07:41:48.700132+00:00",
       "row_count": 200
     },
     "livebench": {
       "name": "LiveBench LLM Benchmark",
       "url": "https://livebench.ai/",
       "status": "No LiveBench data available",
-      "last_updated": "2026-12-07T07:40:03.696431+00:00",
+      "last_updated": "2026-12-07T07:41:48.700134+00:00",
       "row_count": 0
     },
     "evalplus": {
       "name": "EvalPlus Code Benchmark (HumanEval+ & MBPP+)",
       "url": "https://evalplus.github.io/results.json",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696433+00:00",
+      "last_updated": "2026-12-07T07:41:48.700136+00:00",
       "row_count": 89
     },
     "techpowerup": {
       "name": "TechPowerUp GPU Database",
       "url": "https://raw.githubusercontent.com/RightNow-AI/RightNow-GPU-Database/main/data/",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696435+00:00",
+      "last_updated": "2026-12-07T07:41:48.700138+00:00",
       "row_count": 801
     },
     "huggingface_models": {
       "name": "Hugging Face GGUF Catalog API",
       "url": "https://huggingface.co/api/models",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696436+00:00",
+      "last_updated": "2026-12-07T07:41:48.700140+00:00",
       "row_count": 796
     },
     "quantization": {
       "name": "GGUF Quantization Constants & Quality Loss",
       "url": "https://github.com/ggml-org/llama.cpp/wiki/Feature-Matrix",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696438+00:00",
+      "last_updated": "2026-12-07T07:41:48.700142+00:00",
       "row_count": 8
     },
     "speed_estimation": {
       "name": "Speed Estimation Engine",
       "url": "https://github.com/ggml-org/llama.cpp/wiki/Feature-Matrix",
       "status": "success",
-      "last_updated": "2026-12-07T07:40:03.696440+00:00",
+      "last_updated": "2026-12-07T07:41:48.700144+00:00",
       "row_count": 8
     }
   },
