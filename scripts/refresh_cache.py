@@ -195,18 +195,32 @@ def refresh_cache():
     
     # 1. Fetch All GGUF Models from Hugging Face Hub API (paginated)
     print("[*] Querying Hugging Face Hub API for all GGUF repositories (paginated)...")
+    HF_HEADERS = {'User-Agent': 'Mozilla/5.0'}
+    if os.environ.get("HF_TOKEN", "").strip():
+        # Optional: raises the anonymous rate limit
+        HF_HEADERS['Authorization'] = f"Bearer {os.environ['HF_TOKEN'].strip()}"
+
     def fetch_all_hf_gguf(max_total=1000):
-        all_models = []
         url = f"https://huggingface.co/api/models?filter=gguf&sort=downloads&direction=-1&limit={max_total}"
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        try:
-            with urllib.request.urlopen(req, timeout=120) as response:
-                all_models = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            print(f"[-] HF API error: {e}")
-            return []
-        print(f"[+] Received {len(all_models)} GGUF models from Hugging Face.")
-        return all_models
+        for attempt in range(1, 4):
+            req = urllib.request.Request(url, headers=HF_HEADERS)
+            try:
+                with urllib.request.urlopen(req, timeout=120) as response:
+                    all_models = json.loads(response.read().decode("utf-8"))
+                print(f"[+] Received {len(all_models)} GGUF models from Hugging Face.")
+                return all_models
+            except urllib.error.HTTPError as e:
+                # 429/5xx are rate-limit or transient infra errors -> backoff and retry
+                retryable = e.code == 429 or 500 <= e.code < 600
+                print(f"[-] HF API error: {e} (attempt {attempt}/3)")
+                if not retryable or attempt == 3:
+                    return []
+            except Exception as e:
+                print(f"[-] HF API error: {e} (attempt {attempt}/3)")
+                if attempt == 3:
+                    return []
+            time.sleep(15 * attempt)  # 15s, 30s
+        return []
     hf_models = fetch_all_hf_gguf(max_total=1000)
     # Remove duplicate model_ids (safety, shouldn't occur without full=true)
     seen_ids = set()
@@ -231,6 +245,17 @@ def refresh_cache():
             deduped_by_base.append(m)
     hf_models = deduped_by_base
     print(f"[+] Retrieved {len(hf_models)} unique GGUF models from Hugging Face.")
+
+    # Hardening: if HF Hub is rate-limited or down, reuse the previous catalog instead of
+    # publishing an empty model list (2026-12-07: HTTP 429 -> 0 models -> broken cache).
+    reused_models = []
+    if not hf_models:
+        try:
+            with open("data/cache.json", encoding="utf-8") as f:
+                reused_models = json.load(f).get("models", [])
+        except Exception as e:
+            print(f"[-] No previous cache to fall back to: {e}")
+        print(f"[!] HF catalog unavailable: reusing {len(reused_models)} models from previous cache (marked stale).")
 
     # 2. Fetch Open LLM Leaderboard v2 Scores via datasets-server (PAGINATED!)
     # The API returns HTTP 500 for large limit values; we paginate in batches of 100.
@@ -1112,6 +1137,10 @@ def refresh_cache():
         "apple_silicon_bonus": 0.80
     }
     
+    # Stale fallback: keep the previous, already processed catalog when HF Hub was unavailable
+    if reused_models:
+        models_list = reused_models
+
     cache_payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
@@ -1153,9 +1182,9 @@ def refresh_cache():
             "huggingface_models": {
                 "name": "Hugging Face GGUF Catalog API",
                 "url": "https://huggingface.co/api/models",
-                "status": "success" if hf_models else "failed",
+                "status": "stale" if reused_models else ("success" if hf_models else "failed"),
                 "last_updated": datetime.now(timezone.utc).isoformat(),
-                "row_count": len(hf_models)
+                "row_count": len(hf_models) or len(reused_models)
             },
             "quantization": {
                 "name": "GGUF Quantization Constants & Quality Loss",
@@ -1182,8 +1211,14 @@ def refresh_cache():
     }
     
     os.makedirs("data", exist_ok=True)
-    with open("data/cache.json", "w", encoding="utf-8") as f:
+    if not models_list:
+        print("\n[-] ERROR: no models collected, keeping the existing data/cache.json untouched.")
+        sys.exit(1)
+    tmp_path = "data/cache.json.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(cache_payload, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_path, "data/cache.json")
+
         
     print("\n[+] SUCCESS!")
     print("    Overwrote data/cache.json with:")

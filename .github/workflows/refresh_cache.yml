@@ -26,6 +26,9 @@ jobs:
         run: pip install requests urllib3
 
       - name: Run cache refresh
+        env:
+          # Optional repo secret; without it the HF API is polled anonymously
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python scripts/refresh_cache.py
 
       - name: Validate cache.json
