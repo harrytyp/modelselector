@@ -49,6 +49,8 @@ jobs:
           if not models_ok:
               print('ERROR: No models in cache!')
               sys.exit(1)
+          if sources.get('huggingface_models', {}).get('status') == 'stale':
+              print('::warning::HF catalog fetch failed, model list reused from previous cache')
           if not leaderboard_ok:
               print('WARNING: Leaderboard fetch failed - benchmarks will use fallback estimates')
           else:
